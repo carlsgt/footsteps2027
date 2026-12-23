@@ -14,6 +14,11 @@ const LABELS = {
   crete: ['Crete', 0, 48, 'middle'], santorini: ['Santorini', 18, 8, 'start']
 };
 
+// During the trip, today's day on the traveler's own phone clock; otherwise -1
+const now = new Date();
+const today = now.getFullYear() === 2027 ? days.findIndex(d => d.date.endsWith(`, ${now.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`)) : -1;
+const when = i => `${i === today ? 'Today, day' : 'Day'} ${i + 1}, ${days[i].date}`;
+
 /* Maps: one full route map, plus close-ups for days that have no photo */
 const pin = (key, scale = 1, now = false) => {
   const [x, y] = geo.places[key], [name, dx, dy, anchor] = LABELS[key];
@@ -32,8 +37,8 @@ const art = d => {
 };
 
 /* Timeline rail and cards */
-$('rail').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}" aria-label="Day ${i + 1}, ${d.date}: ${d.title}"><b>${i + 1}</b>${d.date.split(', ')[1]}</button>`).join('');
-$('deck').innerHTML = days.map((d, i) => `<button type="button" class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">Day ${i + 1}, ${d.date}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><span class="open">Read day ${i + 1}</span></span></button>`).join('');
+$('rail').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}"${i === today ? ' class="today"' : ''} aria-label="${when(i)}: ${d.title}"><b>${i + 1}</b>${i === today ? 'Today' : d.date.split(', ')[1]}</button>`).join('');
+$('deck').innerHTML = days.map((d, i) => `<button type="button" class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><span class="open">Read day ${i + 1}</span></span></button>`).join('');
 const deck = $('deck'), rail = $('rail'), cards = [...deck.children], beads = [...rail.children];
 let cur = -1;
 
@@ -91,7 +96,7 @@ const fill = i => {
   shown = i;
   $('day-art').innerHTML = art(d);
   const facts = [['Mass', d.mass], ['Meals', meals(d)], ['Overnight', d.overnight]].filter(f => f[1]);
-  $('day-body').innerHTML = `<div class="when">Day ${i + 1}, ${d.date}</div><h2 id="day-t">${d.title}</h2>
+  $('day-body').innerHTML = `<div class="when">${when(i)}</div><h2 id="day-t">${d.title}</h2>
     <ol class="steps">${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
   $('day-body').scrollTop = 0;
@@ -140,6 +145,8 @@ dlg.addEventListener('touchend', e => {
   if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
 }, { passive: true });
 addEventListener('hashchange', route);
-mark(0);
+const start = Math.max(0, today);
+mark(start);
+go(start, false);
 route();
 }

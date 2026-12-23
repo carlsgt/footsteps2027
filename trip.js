@@ -3,7 +3,7 @@
 // photo: a file in img/. Days without one show a close-up map instead (view: x y width height).
 window.TRIP_DAYS = [
   { date: 'Wednesday, May 19', title: 'Depart USA', short: 'Overnight flights to Thessaloniki',
-    places: [], view: '90 60 330 210', overnight: 'In flight', meals: '',
+    places: [], view: '110 75 220 140', overnight: 'In flight', meals: '',
     steps: ['Depart the United States on overnight flights to Thessaloniki.'] },
   { date: 'Thursday, May 20', title: 'Arrive Thessaloniki', short: 'Opening Mass and welcome dinner',
     places: ['thessaloniki'], view: '150 70 230 146', overnight: 'Thessaloniki', mass: 'Opening Mass', meals: 'D',

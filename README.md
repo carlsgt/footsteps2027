@@ -1,11 +1,13 @@
 # footsteps2027
 
-Interactive brochure for "In the Footsteps of St. Paul", May 19 to 29, 2027.
+Daily guide for "In the Footsteps of St. Paul", May 19 to 29, 2027. During the trip it opens on the current day.
+
+Live at https://carlsgt.github.io/footsteps2027/
 
 Plain HTML, CSS, and JavaScript with no build step. Open `index.html` in a browser.
 
 - `trip.js`: the itinerary text, photos, and route lines. Edit this to change a day.
-- `index.html`: everything outside the timeline (inclusions, cabins, payments, contacts).
+- `index.html`: the page shell.
 - `style.css`, `app.js`: look and behavior.
 - `map.js`: coastline data from Natural Earth (public domain).
 - `img/`: photos from the tour brochure.
