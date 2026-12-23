@@ -36,11 +36,13 @@ const art = d => {
   return `<svg class="art" viewBox="${d.view}" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${near.map(k => pin(k, w / 480, d.places.includes(k))).join('')}</svg>`;
 };
 
-const paulButtons = d => d.paul ? `<span class="paul-btns">${d.paul.map(k => `<button type="button" data-paul="${k}">St. Paul in ${PAUL[k].name}</button>`).join('')}</span>` : '';
+const arrow = '<svg class="go" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
+const book = '<svg class="book" viewBox="0 0 28 24" aria-hidden="true"><path d="M14 5C11 2.500 6.500 2 2 2.500V20c4.500-.5 9 0 12 2.500 3-2.500 7.500-3 12-2.500V2.500C21.500 2 17 2.500 14 5zM14 5v17.500M20 7v8M17.200 9.800h5.600"/></svg>';
+const paulButtons = d => d.paul ? `<span class="paul-btns">${d.paul.map(k => `<button type="button" data-paul="${k}">${book}<span>See St. Paul in ${PAUL[k].name}</span>${arrow}</button>`).join('')}</span>` : '';
 
 /* Timeline rail and cards */
 $('rail').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}"${i === today ? ' class="today"' : ''} aria-label="${when(i)}: ${d.title}"><b>${i + 1}</b>${i === today ? 'Today' : d.date.split(', ')[1]}</button>`).join('');
-$('deck').innerHTML = days.map((d, i) => `<div class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><button type="button" class="open">Read day ${i + 1}</button>${paulButtons(d)}</span></div>`).join('');
+$('deck').innerHTML = days.map((d, i) => `<div class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><button type="button" class="open"><span>Read day ${i + 1}</span>${arrow}</button>${paulButtons(d)}</span></div>`).join('');
 const deck = $('deck'), rail = $('rail'), cards = [...deck.children], beads = [...rail.children];
 let cur = -1;
 
@@ -134,7 +136,7 @@ const turn = step => {
 /* St. Paul at a stop. Opens over the card or the opened day; every line shows its source. */
 const pdlg = $('paul');
 const source = s => /\d/.test(s)
-  ? `<a class="src" target="_blank" rel="noopener" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(s)}&version=NABRE">${s.replace('-', '–')}</a>`
+  ? `<a class="src" target="_blank" rel="noopener" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(s)}&version=NABRE">Read ${s.replace('-', '–')}${arrow}</a>`
   : `<span class="src ${s.toLowerCase()}">${s === 'Historians' ? 'Historians piece together' : s}</span>`;
 const block = (title, rows) => rows ? `<h3>${title}</h3><ul>${rows.map(([t, s]) => `<li>${t} ${source(s)}</li>`).join('')}</ul>` : '';
 const openPaul = k => {
@@ -142,7 +144,7 @@ const openPaul = k => {
   $('paul-body').innerHTML = `<h2 id="paul-t">St. Paul in ${p.name}</h2>${p.ancient ? `<p class="ancient">Ancient name: ${p.ancient}</p>` : ''}
     <p class="trip">${p.journey}</p>
     ${block('What he did here', p.did)}${block('How he got here', p.came)}${block('Good to know', p.know)}
-    <p class="key">Blue tags are New Testament passages; tap one to read it. Outlined tags mark what historians piece together or what tradition holds. Dates are approximate.</p>`;
+    <p class="key">Tap a blue button to read the New Testament passage. Gold labels mark what historians piece together or what tradition holds. Dates are approximate.</p>`;
   if (!pdlg.open) pdlg.showModal();
   $('paul-body').scrollTop = 0;
   document.documentElement.style.overflow = 'hidden';
