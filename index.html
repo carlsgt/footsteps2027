@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>In the Footsteps of St. Paul 2027</title>
-<meta name="claude:search" content="A daily travel guide for a pilgrimage through Greece and the Aegean, May 19 to 29, 2027. Swipe through an eleven-day timeline of cards beside a route map, and tap a day to open its itinerary in large type. During the trip it opens on the current day. Trip itinerary, day planner.">
+<meta name="claude:search" content="A daily travel guide for a pilgrimage through Greece and the Aegean, May 19 to 29, 2027. Swipe through an eleven-day timeline of cards beside a route map, and tap a day to open its itinerary in large type. Buttons open short notes on what St. Paul did at each stop, with New Testament citations. During the trip it opens on the current day. Trip itinerary, day planner.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Daily guide for the pilgrimage, May 19 to 29, 2027.">
 <meta name="theme-color" content="#1f3f77">
@@ -51,9 +51,14 @@
     <button type="button" id="d-next">Next</button>
   </div>
 </dialog>
+<dialog id="paul" aria-labelledby="paul-t">
+  <div class="paul-body" id="paul-body"></div>
+  <div class="paul-nav"><button type="button" id="p-close">Close</button></div>
+</dialog>
 <noscript><p style="padding:20px">Please turn on JavaScript to see the day-by-day itinerary.</p></noscript>
 <script src="map.js"></script>
 <script src="trip.js"></script>
+<script src="paul.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

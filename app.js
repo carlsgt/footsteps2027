@@ -36,9 +36,11 @@ const art = d => {
   return `<svg class="art" viewBox="${d.view}" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${near.map(k => pin(k, w / 480, d.places.includes(k))).join('')}</svg>`;
 };
 
+const paulButtons = d => d.paul ? `<span class="paul-btns">${d.paul.map(k => `<button type="button" data-paul="${k}">St. Paul in ${PAUL[k].name}</button>`).join('')}</span>` : '';
+
 /* Timeline rail and cards */
 $('rail').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}"${i === today ? ' class="today"' : ''} aria-label="${when(i)}: ${d.title}"><b>${i + 1}</b>${i === today ? 'Today' : d.date.split(', ')[1]}</button>`).join('');
-$('deck').innerHTML = days.map((d, i) => `<button type="button" class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><span class="open">Read day ${i + 1}</span></span></button>`).join('');
+$('deck').innerHTML = days.map((d, i) => `<div class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><button type="button" class="open">Read day ${i + 1}</button>${paulButtons(d)}</span></div>`).join('');
 const deck = $('deck'), rail = $('rail'), cards = [...deck.children], beads = [...rail.children];
 let cur = -1;
 
@@ -85,7 +87,11 @@ deck.addEventListener('keydown', e => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (step) { e.preventDefault(); go(cur + step); }
 });
-deck.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) location.hash = `day-${+c.dataset.i + 1}`; });
+deck.addEventListener('click', e => {
+  const p = e.target.closest('[data-paul]'), c = e.target.closest('.card');
+  if (p) location.hash = `st-paul-${p.dataset.paul}`;
+  else if (c) location.hash = `day-${+c.dataset.i + 1}`;
+});
 
 /* The opened day. The address (#day-4) drives it, so a day can be linked and Back closes it. */
 const dlg = $('day');
@@ -96,15 +102,16 @@ const fill = i => {
   shown = i;
   $('day-art').innerHTML = art(d);
   const facts = [['Mass', d.mass], ['Meals', meals(d)], ['Overnight', d.overnight]].filter(f => f[1]);
-  $('day-body').innerHTML = `<div class="when">${when(i)}</div><h2 id="day-t">${d.title}</h2>
+  $('day-body').innerHTML = `<div class="when">${when(i)}</div><h2 id="day-t">${d.title}</h2>${paulButtons(d)}
     <ol class="steps">${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-    ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
+    ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${PAUL_NONE[i + 1] ? `<p class="none">${PAUL_NONE[i + 1]}</p>` : ''}`;
   $('day-body').scrollTop = 0;
   $('d-prev').disabled = i === 0;
   $('d-next').disabled = i === days.length - 1;
 };
 const open = i => {
   const fresh = !dlg.open;
+  if (!fresh && shown === i) return;
   go(i, false);
   fill(i);
   if (!fresh) return;
@@ -123,7 +130,35 @@ const turn = step => {
   open(i);
   if (!calm.matches) $('day-body').animate([{ transform: `translateX(${step * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
 };
+
+/* St. Paul at a stop. Opens over the card or the opened day; every line shows its source. */
+const pdlg = $('paul');
+const source = s => /\d/.test(s)
+  ? `<a class="src" target="_blank" rel="noopener" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(s)}&version=NABRE">${s.replace('-', '–')}</a>`
+  : `<span class="src ${s.toLowerCase()}">${s === 'Historians' ? 'Historians piece together' : s}</span>`;
+const block = (title, rows) => rows ? `<h3>${title}</h3><ul>${rows.map(([t, s]) => `<li>${t} ${source(s)}</li>`).join('')}</ul>` : '';
+const openPaul = k => {
+  const p = PAUL[k];
+  $('paul-body').innerHTML = `<h2 id="paul-t">St. Paul in ${p.name}</h2>${p.ancient ? `<p class="ancient">Ancient name: ${p.ancient}</p>` : ''}
+    <p class="trip">${p.journey}</p>
+    ${block('What he did here', p.did)}${block('How he got here', p.came)}${block('Good to know', p.know)}
+    <p class="key">Blue tags are New Testament passages; tap one to read it. Outlined tags mark what historians piece together or what tradition holds. Dates are approximate.</p>`;
+  if (!pdlg.open) pdlg.showModal();
+  $('paul-body').scrollTop = 0;
+  document.documentElement.style.overflow = 'hidden';
+  if (!calm.matches) pdlg.animate([{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
+};
+pdlg.addEventListener('close', () => {
+  if (!dlg.open) document.documentElement.style.overflow = '';
+  if (/^#st-paul-/.test(location.hash)) setHash(dlg.open ? `#day-${shown + 1}` : '#itinerary');
+});
+$('p-close').onclick = () => pdlg.close();
+pdlg.addEventListener('click', e => { if (e.target === pdlg) pdlg.close(); });
+$('day-body').addEventListener('click', e => { const p = e.target.closest('[data-paul]'); if (p) location.hash = `st-paul-${p.dataset.paul}`; });
 const route = () => {
+  const k = (location.hash.match(/^#st-paul-(\w+)$/) || [])[1];
+  if (k && Object.hasOwn(PAUL, k)) return openPaul(k);
+  if (pdlg.open) pdlg.close();
   const m = location.hash.match(/^#day-(\d+)$/), i = m ? m[1] - 1 : -1;
   if (days[i]) open(i);
   else if (dlg.open) dlg.close();
@@ -131,7 +166,7 @@ const route = () => {
 dlg.addEventListener('close', () => {
   document.documentElement.style.overflow = '';
   if (/^#day-/.test(location.hash)) setHash('#itinerary');
-  cards[shown].focus({ preventScroll: true });
+  cards[shown].querySelector('.open').focus({ preventScroll: true });
 });
 $('d-close').onclick = () => dlg.close();
 $('d-prev').onclick = () => turn(-1);

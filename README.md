@@ -7,6 +7,7 @@ Live at https://carlsgt.github.io/footsteps2027/
 Plain HTML, CSS, and JavaScript with no build step. Open `index.html` in a browser.
 
 - `trip.js`: the itinerary text, photos, and route lines. Edit this to change a day.
+- `paul.js`: the St. Paul notes for each stop, each line with its source.
 - `index.html`: the page shell.
 - `style.css`, `app.js`: look and behavior.
 - `map.js`: coastline data from Natural Earth (public domain).
