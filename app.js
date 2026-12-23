@@ -1,0 +1,145 @@
+{
+const $ = id => document.getElementById(id);
+const days = window.TRIP_DAYS, routes = window.TRIP_ROUTE, geo = window.TRIP_MAP;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const MEALS = { B: 'Breakfast', L: 'Lunch', D: 'Dinner' };
+const meals = d => [...d.meals].map(m => MEALS[m]).join(', ');
+// Label position for each place: dx, dy, text-anchor
+const LABELS = {
+  thessaloniki: ['Thessaloniki', 14, 36, 'start'], berea: ['Berea', 0, 42, 'middle'],
+  kavala: ['Kavala', 18, 12, 'start'], philippi: ['Philippi', -4, -18, 'middle'],
+  athens: ['Athens', 18, -8, 'start'], corinth: ['Corinth', -14, 34, 'middle'],
+  mykonos: ['Mykonos', 0, -20, 'middle'], ephesus: ['Ephesus', 18, 4, 'start'],
+  patmos: ['Patmos', -10, 38, 'end'], rhodes: ['Rhodes', 18, 6, 'start'],
+  crete: ['Crete', 0, 48, 'middle'], santorini: ['Santorini', 18, 8, 'start']
+};
+
+/* Maps: one full route map, plus close-ups for days that have no photo */
+const pin = (key, scale = 1, now = false) => {
+  const [x, y] = geo.places[key], [name, dx, dy, anchor] = LABELS[key];
+  return `<g class="pin${now ? ' now' : ''}" data-place="${key}" transform="translate(${x} ${y}) scale(${scale})"><circle r="9"/><text x="${dx}" y="${dy}" text-anchor="${anchor}">${name}</text></g>`;
+};
+const line = r => `<path class="route ${r.kind === 'land' ? 'land-r' : r.kind}" data-day="${r.day}" d="${r.d}"/>`;
+$('map').innerHTML = `<defs><path id="land" d="${geo.land}"/><path id="borders" d="${geo.borders}"/></defs>
+  <use href="#land" class="land"/><use href="#borders" class="borders"/>
+  ${routes.map(line).join('')}${Object.keys(LABELS).map(k => pin(k)).join('')}`;
+
+const art = d => {
+  if (d.photo) return `<img class="art" src="img/${d.photo}" alt="${d.alt}">`;
+  const [x, y, w, h] = d.view.split(' ').map(Number);
+  const near = Object.keys(LABELS).filter(k => { const p = geo.places[k]; return p[0] > x && p[0] < x + w && p[1] > y && p[1] < y + h; });
+  return `<svg class="art" viewBox="${d.view}" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${near.map(k => pin(k, w / 480, d.places.includes(k))).join('')}</svg>`;
+};
+
+/* Timeline rail and cards */
+$('rail').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}" aria-label="Day ${i + 1}, ${d.date}: ${d.title}"><b>${i + 1}</b>${d.date.split(', ')[1]}</button>`).join('');
+$('deck').innerHTML = days.map((d, i) => `<button type="button" class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">Day ${i + 1}, ${d.date}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><span class="open">Read day ${i + 1}</span></span></button>`).join('');
+const deck = $('deck'), rail = $('rail'), cards = [...deck.children], beads = [...rail.children];
+let cur = -1;
+
+const mark = i => {
+  if (i === cur) return;
+  cur = i;
+  cards.forEach((c, n) => c.classList.toggle('on', n === i));
+  beads.forEach((b, n) => {
+    b.classList.toggle('done', n < i);
+    n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+  });
+  const b = beads[i];
+  rail.scrollTo({ left: b.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === days.length - 1;
+  document.querySelectorAll('#map .route').forEach(r => {
+    const n = +r.dataset.day, now = n === i + 1;
+    r.classList.toggle('past', n < i + 1);
+    r.classList.toggle('now', now);
+    if (now && !calm.matches && !r.classList.contains('air')) {
+      const len = r.getTotalLength();
+      r.animate([{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: 900, easing: 'ease-out' });
+    }
+  });
+  document.querySelectorAll('#map .pin').forEach(p => p.classList.toggle('now', days[i].places.includes(p.dataset.place)));
+};
+const go = (i, smooth = true) => {
+  i = Math.max(0, Math.min(days.length - 1, i));
+  const c = cards[i];
+  deck.scrollTo({ left: c.offsetLeft - (deck.clientWidth - c.offsetWidth) / 2, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
+};
+const nearest = () => {
+  const mid = deck.scrollLeft + deck.clientWidth / 2;
+  let best = 0, gap = Infinity;
+  cards.forEach((c, i) => { const g = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (g < gap) { gap = g; best = i; } });
+  return best;
+};
+deck.addEventListener('scroll', () => requestAnimationFrame(() => mark(nearest())), { passive: true });
+addEventListener('resize', () => go(cur, false));
+rail.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+deck.addEventListener('keydown', e => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (step) { e.preventDefault(); go(cur + step); }
+});
+deck.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) location.hash = `day-${+c.dataset.i + 1}`; });
+
+/* The opened day. The address (#day-4) drives it, so a day can be linked and Back closes it. */
+const dlg = $('day');
+let shown = -1;
+const setHash = h => { try { history.replaceState(null, '', h); } catch { location.hash = h; } };
+const fill = i => {
+  const d = days[i];
+  shown = i;
+  $('day-art').innerHTML = art(d);
+  const facts = [['Mass', d.mass], ['Meals', meals(d)], ['Overnight', d.overnight]].filter(f => f[1]);
+  $('day-body').innerHTML = `<div class="when">Day ${i + 1}, ${d.date}</div><h2 id="day-t">${d.title}</h2>
+    <ol class="steps">${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
+  $('day-body').scrollTop = 0;
+  $('d-prev').disabled = i === 0;
+  $('d-next').disabled = i === days.length - 1;
+};
+const open = i => {
+  const fresh = !dlg.open;
+  go(i, false);
+  fill(i);
+  if (!fresh) return;
+  const from = cards[i].getBoundingClientRect();
+  dlg.showModal();
+  document.documentElement.style.overflow = 'hidden';
+  if (calm.matches) return;
+  const to = dlg.getBoundingClientRect();
+  const x = from.left + from.width / 2 - to.left - to.width / 2, y = from.top + from.height / 2 - to.top - to.height / 2;
+  dlg.animate([{ transform: `translate(${x}px,${y}px) scale(${from.width / to.width},${from.height / to.height})`, opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+};
+const turn = step => {
+  const i = shown + step;
+  if (i < 0 || i >= days.length) return;
+  setHash(`#day-${i + 1}`);
+  open(i);
+  if (!calm.matches) $('day-body').animate([{ transform: `translateX(${step * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+};
+const route = () => {
+  const m = location.hash.match(/^#day-(\d+)$/), i = m ? m[1] - 1 : -1;
+  if (days[i]) open(i);
+  else if (dlg.open) dlg.close();
+};
+dlg.addEventListener('close', () => {
+  document.documentElement.style.overflow = '';
+  if (/^#day-/.test(location.hash)) setHash('#itinerary');
+  cards[shown].focus({ preventScroll: true });
+});
+$('d-close').onclick = () => dlg.close();
+$('d-prev').onclick = () => turn(-1);
+$('d-next').onclick = () => turn(1);
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+let sx = 0, sy = 0;
+dlg.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+dlg.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+}, { passive: true });
+addEventListener('hashchange', route);
+mark(0);
+route();
+}
