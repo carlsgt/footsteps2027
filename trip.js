@@ -1,6 +1,7 @@
 // The itinerary. Edit the text here; the page rebuilds itself from it.
 // steps: the full text, one sentence per line. places: keys used on the map.
 // paul: which stops get a "St. Paul in ..." button; the text is in paul.js.
+// readings: the Scripture passages the brochure itself lists for that day.
 // photo: a file in img/. Days without one show the trip map instead.
 window.TRIP_DAYS = [
   { date: 'Wednesday, May 19', title: 'Depart USA', short: 'Overnight flights to Thessaloniki',
@@ -11,7 +12,7 @@ window.TRIP_DAYS = [
     places: ['thessaloniki'], overnight: 'Thessaloniki', mass: 'Opening Mass', meals: 'D',
     steps: ['Arrive and transfer to your hotel.', 'Celebrate an opening Mass, followed by a welcome dinner.', 'Overnight in Thessaloniki.'] },
   { date: 'Friday, May 21', title: 'Thessaloniki and Berea', short: 'Where St. Paul preached and taught',
-    paul: ['thessaloniki', 'berea'],
+    paul: ['thessaloniki', 'berea'], readings: ['Acts 17:1-9', 'Acts 17:10-15'],
     places: ['thessaloniki', 'berea'], overnight: 'Thessaloniki', mass: 'Cathedral of the Immaculate Conception', meals: 'B',
     steps: ['Explore Thessaloniki, where St. Paul preached (Acts 17:1–9).', 'See the White Tower, Church of St. George, St. Demetrius, St. Sophia, and the Statue of Alexander the Great.', 'Celebrate Mass at the Cathedral of the Immaculate Conception.', 'Continue to Berea, where St. Paul taught (Acts 17:10–15).', 'Evening at leisure.', 'Overnight in Thessaloniki.'] },
   { date: 'Saturday, May 22', title: 'Kavala and Philippi', short: 'Lydia’s river and the prison of Paul and Silas',
@@ -30,7 +31,7 @@ window.TRIP_DAYS = [
     places: ['ephesus', 'patmos'], photo: 'ephesus.jpg', alt: 'The Library of Celsus at Ephesus', overnight: 'On the ship', mass: 'House of Mary', meals: 'BLD',
     steps: ['Visit Ephesus, celebrate Mass at the House of Mary, and tour the ancient city.', 'Sail to Patmos for visits to St. John’s Monastery and the Grotto of the Apocalypse.', 'Dinner and overnight on the ship.'] },
   { date: 'Wednesday, May 26', title: 'Rhodes', short: 'Lindos, the Knights, and the port where Paul landed',
-    paul: ['rhodes'],
+    paul: ['rhodes'], readings: ['Acts 21:1'],
     places: ['rhodes'], photo: 'rhodes.jpg', alt: 'A rocky coastline above a sandy bay', overnight: 'On the ship', mass: 'Santa Maria Monastery', meals: 'BD',
     steps: ['Upon arrival to Rhodes, visit the Acropolis of Lindos and the Citadel of the Knights.', 'Hike to the port where Paul landed (Acts 21:1) and celebrate Mass at Santa Maria Monastery.', 'Enjoy the afternoon at leisure.', 'Overnight on ship.'] },
   { date: 'Thursday, May 27', title: 'Crete and Santorini', short: 'Morning on Crete, evening on Santorini',
