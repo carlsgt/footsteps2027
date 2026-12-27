@@ -11,6 +11,7 @@ Plain HTML, CSS, and JavaScript with no build step. After changing a `.css` or `
 - `index.html`: the page shell.
 - `style.css`, `app.js`: look and behavior.
 - `map.js`: coastline data from Natural Earth (public domain).
+- `tools/make-map.js`: draws `map.js` for a trip area.
 - `img/`: photos from the tour brochure.
 - `fonts/`: Inter (SIL Open Font License), used where the device has no Apple system font.
 
