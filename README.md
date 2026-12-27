@@ -4,7 +4,7 @@ Daily guide for "In the Footsteps of St. Paul", May 19 to 29, 2027. During the t
 
 Live at https://carlsgt.github.io/footsteps2027/
 
-Plain HTML, CSS, and JavaScript with no build step. Open `index.html` in a browser.
+Plain HTML, CSS, and JavaScript with no build step. After changing a `.css` or `.js` file, run `sh stamp.sh` before committing, so phones load the new version. Open `index.html` in a browser.
 
 - `trip.js`: the itinerary text, photos, and route lines. Edit this to change a day.
 - `paul.js`: the St. Paul notes for each stop, each line with its source.

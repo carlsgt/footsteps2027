@@ -70,7 +70,10 @@ svg.art{overflow:visible}
 @media(hover:hover){.open:hover{background:#dcdce1}.paul-btns button:hover{background:#0077ed}}
 .card.on .paul-btns .go{animation:nudge .7s ease-in-out .6s 3}
 @keyframes nudge{50%{transform:translateX(5px)}}
-.paddles{display:flex;gap:14px;justify-content:center}
+.paddles{display:flex;gap:14px;align-items:center;justify-content:center;padding:0 var(--gut)}
+.paddles p{width:220px;text-align:center;font-size:16px;line-height:1.3;color:var(--soft)}
+.paddles b{display:block;font-weight:600;color:var(--ink)}
+.paddles button{flex:none}
 .paddles button{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#e1e1e6;color:var(--ink);transition:background .2s}
 .paddles button:not(:disabled):hover{background:#d2d2d7}
 
@@ -92,6 +95,7 @@ svg.art{overflow:visible}
 .route.now{opacity:1;stroke-width:9}
 .pin circle{fill:#fff;stroke:var(--ink);stroke-width:3.5}
 .pin text{font:600 26px -apple-system,BlinkMacSystemFont,Inter,Arial,sans-serif;letter-spacing:-.01em;fill:var(--ink);paint-order:stroke;stroke:#ffffffe0;stroke-width:6;stroke-linejoin:round}
+.pin.been circle{fill:var(--blue);stroke:#fff;stroke-width:3}
 .pin.now circle{fill:var(--blue);stroke:#fff;stroke-width:4;r:14px}
 .pin.now text{font-weight:700;font-size:31px}
 

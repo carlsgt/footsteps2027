@@ -20,9 +20,11 @@ const today = now.getFullYear() === 2027 ? days.findIndex(d => d.date.endsWith(`
 const when = i => `${i === today ? 'Today, day' : 'Day'} ${i + 1}, ${days[i].date}`;
 
 /* Maps: every map shows the whole trip area */
-const pin = (key, scale = 1, now = false) => {
+// Places reached before day i
+const seen = (k, i) => days.slice(0, i).some(d => d.places.includes(k));
+const pin = (key, scale = 1, state = '') => {
   const [x, y] = geo.places[key], [name, dx, dy, anchor] = LABELS[key];
-  return `<g class="pin${now ? ' now' : ''}" data-place="${key}" transform="translate(${x} ${y}) scale(${scale})"><circle r="9"/><text x="${dx}" y="${dy}" text-anchor="${anchor}">${name}</text></g>`;
+  return `<g class="pin ${state}" data-place="${key}" transform="translate(${x} ${y}) scale(${scale})"><circle r="9"/><text x="${dx}" y="${dy}" text-anchor="${anchor}">${name}</text></g>`;
 };
 const line = r => `<path class="route ${r.kind === 'land' ? 'land-r' : r.kind}" data-day="${r.day}" d="${r.d}"/>`;
 $('map').innerHTML = `<defs><path id="land" d="${geo.land}"/><path id="borders" d="${geo.borders}"/></defs>
@@ -33,7 +35,7 @@ $('map').innerHTML = `<defs><path id="land" d="${geo.land}"/><path id="borders" 
 const art = (d, i) => {
   if (d.photo) return `<span class="pic"><img class="art" src="img/${d.photo}" alt="${d.alt}"></span>`;
   const lines = routes.filter(r => r.day <= i + 1).map(r => `<path class="route ${r.day === i + 1 ? 'now' : 'past'} ${r.kind}" d="${r.d}"/>`);
-  const pins = Object.keys(LABELS).map(k => pin(k, d.places.includes(k) ? 1.5 : 1, d.places.includes(k)));
+  const pins = Object.keys(LABELS).map(k => (d.places.includes(k) ? pin(k, 1.5, 'now') : pin(k, 1, seen(k, i) ? 'been' : '')));
   return `<span class="pic"><svg class="art" viewBox="90 25 850 900" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${lines.join('')}${pins.join('')}</svg></span>`;
 };
 
@@ -44,7 +46,7 @@ const paulButtons = d => d.paul ? `<span class="paul-btns">${d.paul.map(k => `<b
 /* Timeline rail and cards */
 $('rail').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}"${i === today ? ' class="today"' : ''} aria-label="${when(i)}: ${d.title}"><b>${i + 1}</b>${i === today ? 'Today' : d.date.split(', ')[1]}</button>`).join('');
 $('deck').innerHTML = days.map((d, i) => `<div class="card" data-i="${i}">${art(d, i)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><span class="acts">${paulButtons(d)}<button type="button" class="open"><span>Read day ${i + 1}</span>${arrow}</button></span></span></div>`).join('');
-document.querySelectorAll('.paddles').forEach(p => { p.innerHTML = `<button type="button" data-step="-1" aria-label="Previous day">${arrow.replace('go', 'go back')}</button><button type="button" data-step="1" aria-label="Next day">${arrow}</button>`; });
+document.querySelectorAll('.paddles').forEach(p => { p.innerHTML = `<button type="button" data-step="-1" aria-label="Previous day">${arrow.replace('go', 'go back')}</button><p id="where" aria-live="polite"></p><button type="button" data-step="1" aria-label="Next day">${arrow}</button>`; });
 const paddles = [...document.querySelectorAll('[data-step]')];
 document.documentElement.classList.toggle('on-trip', today >= 0);
 const deck = $('deck'), rail = $('rail'), cards = [...deck.children], beads = [...rail.children];
@@ -60,6 +62,7 @@ const mark = i => {
   });
   const b = beads[i];
   rail.scrollTo({ left: b.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+  $('where').innerHTML = `<b>Day ${i + 1}</b>${days[i].title}`;
   paddles.forEach(p => { p.disabled = !days[i + +p.dataset.step]; });
   document.querySelectorAll('#map .route').forEach(r => {
     const n = +r.dataset.day, now = n === i + 1;
@@ -70,7 +73,11 @@ const mark = i => {
       r.animate([{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: 900, easing: 'ease-out' });
     }
   });
-  document.querySelectorAll('#map .pin').forEach(p => p.classList.toggle('now', days[i].places.includes(p.dataset.place)));
+  document.querySelectorAll('#map .pin').forEach(p => {
+    const now = days[i].places.includes(p.dataset.place);
+    p.classList.toggle('now', now);
+    p.classList.toggle('been', !now && seen(p.dataset.place, i));
+  });
 };
 const go = (i, smooth = true) => {
   i = Math.max(0, Math.min(days.length - 1, i));
