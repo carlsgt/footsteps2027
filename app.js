@@ -10,7 +10,7 @@ const LABELS = {
   kavala: ['Kavala', 18, 12, 'start'], philippi: ['Philippi', -4, -18, 'middle'],
   athens: ['Athens', 18, -8, 'start'], corinth: ['Corinth', -14, 34, 'middle'],
   mykonos: ['Mykonos', 0, -20, 'middle'], ephesus: ['Ephesus', 18, 4, 'start'],
-  patmos: ['Patmos', -10, 38, 'end'], rhodes: ['Rhodes', 18, 6, 'start'],
+  patmos: ['Patmos', -10, 38, 'end'], rhodes: ['Rhodes', 0, -24, 'middle'],
   crete: ['Crete', 0, 48, 'middle'], santorini: ['Santorini', 18, 8, 'start']
 };
 
@@ -19,7 +19,7 @@ const now = new Date();
 const today = now.getFullYear() === 2027 ? days.findIndex(d => d.date.endsWith(`, ${now.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`)) : -1;
 const when = i => `${i === today ? 'Today, day' : 'Day'} ${i + 1}, ${days[i].date}`;
 
-/* Maps: the full route, plus close-ups for days that have no photo */
+/* Maps: every map shows the whole trip area */
 const pin = (key, scale = 1, now = false) => {
   const [x, y] = geo.places[key], [name, dx, dy, anchor] = LABELS[key];
   return `<g class="pin${now ? ' now' : ''}" data-place="${key}" transform="translate(${x} ${y}) scale(${scale})"><circle r="9"/><text x="${dx}" y="${dy}" text-anchor="${anchor}">${name}</text></g>`;
@@ -29,12 +29,12 @@ $('map').innerHTML = `<defs><path id="land" d="${geo.land}"/><path id="borders" 
   <use href="#land" class="land"/><use href="#borders" class="borders"/>
   ${routes.map(line).join('')}${Object.keys(LABELS).map(k => pin(k)).join('')}`;
 
-// A day's picture: its photo, or a close-up map
+// A day's picture: its photo, or the whole trip area with the route up to that day
 const art = (d, i) => {
   if (d.photo) return `<span class="pic"><img class="art" src="img/${d.photo}" alt="${d.alt}"></span>`;
-  const [x, y, w, h] = d.view.split(' ').map(Number);
-  const near = Object.keys(LABELS).filter(k => { const p = geo.places[k]; return p[0] > x && p[0] < x + w && p[1] > y && p[1] < y + h; });
-  return `<span class="pic"><svg class="art" viewBox="${d.view}" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${routes.filter(r => r.day === i + 1).map(r => `<path class="route now ${r.kind}" d="${r.d}"/>`).join('')}${near.map(k => pin(k, w / 480, d.places.includes(k))).join('')}</svg></span>`;
+  const lines = routes.filter(r => r.day <= i + 1).map(r => `<path class="route ${r.day === i + 1 ? 'now' : 'past'} ${r.kind}" d="${r.d}"/>`);
+  const pins = Object.keys(LABELS).map(k => pin(k, d.places.includes(k) ? 1.5 : 1, d.places.includes(k)));
+  return `<span class="pic"><svg class="art" viewBox="90 25 850 900" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${lines.join('')}${pins.join('')}</svg></span>`;
 };
 
 const arrow = '<svg class="go" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
@@ -61,7 +61,6 @@ const mark = i => {
   const b = beads[i];
   rail.scrollTo({ left: b.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
   paddles.forEach(p => { p.disabled = !days[i + +p.dataset.step]; });
-  $('map-day').textContent = `${when(i)}: ${days[i].title}`;
   document.querySelectorAll('#map .route').forEach(r => {
     const n = +r.dataset.day, now = n === i + 1;
     r.classList.toggle('past', n < i + 1);

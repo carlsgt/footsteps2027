@@ -12,7 +12,7 @@
 <body>
 <div class="bar">
   <b>Footsteps 2027</b>
-  <nav aria-label="Page"><a href="#itinerary">Itinerary</a><a href="#route">Route</a></nav>
+  <nav aria-label="Page"><a href="#itinerary">Itinerary</a><a href="#route">Map</a></nav>
 </div>
 <header class="hero">
   <h1>In the Footsteps of St. Paul</h1>
@@ -27,22 +27,16 @@
     <p>Swipe through the days. Tap a blue button to see what St. Paul did there.</p>
   </div>
   <nav class="rail" id="rail" aria-label="Days"></nav>
-  <div class="deck" id="deck" tabindex="0" role="group" aria-label="Itinerary cards. Use the left and right arrow keys."></div>
-  <div class="paddles"></div>
-</section>
-
-<section id="route" class="route-band" aria-labelledby="map-h">
-  <div class="head route-head">
-    <div>
-      <h2 id="map-h">The route.</h2>
-      <p id="map-day" aria-live="polite"></p>
+  <div class="stage">
+    <div class="days">
+      <div class="deck" id="deck" tabindex="0" role="group" aria-label="Itinerary cards. Use the left and right arrow keys."></div>
+      <div class="paddles"></div>
     </div>
-    <div class="paddles"></div>
+    <figure class="map" id="route">
+      <svg id="map" viewBox="90 25 850 900" role="img" aria-label="Map of the whole trip, with the route up to the chosen day"></svg>
+    </figure>
   </div>
-  <figure class="map">
-    <svg id="map" viewBox="90 25 850 900" role="img" aria-label="Map of Greece and the Aegean showing the route"></svg>
-    <figcaption>Itinerary is subject to change, and Mass locations are tentative. Route lines are illustrative.</figcaption>
-  </figure>
+  <p class="fine">Itinerary is subject to change, and Mass locations are tentative. Route lines are illustrative.</p>
 </section>
 </main>
 

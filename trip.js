@@ -1,22 +1,22 @@
 // The itinerary. Edit the text here; the page rebuilds itself from it.
 // steps: the full text, one sentence per line. places: keys used on the map.
 // paul: which stops get a "St. Paul in ..." button; the text is in paul.js.
-// photo: a file in img/. Days without one show a close-up map instead (view: x y width height).
+// photo: a file in img/. Days without one show the trip map instead.
 window.TRIP_DAYS = [
   { date: 'Wednesday, May 19', title: 'Depart USA', short: 'Overnight flights to Thessaloniki',
-    places: ['thessaloniki'], view: '130 70 250 160', overnight: 'In flight', meals: '',
+    places: ['thessaloniki'], overnight: 'In flight', meals: '',
     steps: ['Depart the United States on overnight flights to Thessaloniki.'] },
   { date: 'Thursday, May 20', title: 'Arrive Thessaloniki', short: 'Opening Mass and welcome dinner',
     paul: ['thessaloniki'],
-    places: ['thessaloniki'], view: '150 70 230 146', overnight: 'Thessaloniki', mass: 'Opening Mass', meals: 'D',
+    places: ['thessaloniki'], overnight: 'Thessaloniki', mass: 'Opening Mass', meals: 'D',
     steps: ['Arrive and transfer to your hotel.', 'Celebrate an opening Mass, followed by a welcome dinner.', 'Overnight in Thessaloniki.'] },
   { date: 'Friday, May 21', title: 'Thessaloniki and Berea', short: 'Where St. Paul preached and taught',
     paul: ['thessaloniki', 'berea'],
-    places: ['thessaloniki', 'berea'], view: '125 75 264 166', overnight: 'Thessaloniki', mass: 'Cathedral of the Immaculate Conception', meals: 'B',
+    places: ['thessaloniki', 'berea'], overnight: 'Thessaloniki', mass: 'Cathedral of the Immaculate Conception', meals: 'B',
     steps: ['Explore Thessaloniki, where St. Paul preached (Acts 17:1–9).', 'See the White Tower, Church of St. George, St. Demetrius, St. Sophia, and the Statue of Alexander the Great.', 'Celebrate Mass at the Cathedral of the Immaculate Conception.', 'Continue to Berea, where St. Paul taught (Acts 17:10–15).', 'Evening at leisure.', 'Overnight in Thessaloniki.'] },
   { date: 'Saturday, May 22', title: 'Kavala and Philippi', short: 'Lydia’s river and the prison of Paul and Silas',
     paul: ['kavala', 'philippi'],
-    places: ['kavala', 'philippi'], view: '225 25 270 172', overnight: 'Thessaloniki', mass: 'At the river where Lydia was baptized', meals: 'BL',
+    places: ['kavala', 'philippi'], overnight: 'Thessaloniki', mass: 'At the river where Lydia was baptized', meals: 'BL',
     steps: ['Travel to Kavala, Paul’s entry point into Europe, then to Philippi.', 'Celebrate Mass at the river where Lydia was baptized.', 'Visit ancient Philippi, including the prison of Paul and Silas, and walk the Via Egnatia.', 'Enjoy a group lunch overlooking a mosaic commemorating Paul.', 'Return to Thessaloniki for evening at leisure.', 'Overnight in Thessaloniki.'] },
   { date: 'Sunday, May 23', title: 'Flight to Athens', short: 'The Acropolis, Mars Hill, and Parliament',
     paul: ['athens'],
@@ -39,10 +39,10 @@ window.TRIP_DAYS = [
     steps: ['Arrive in Crete to celebrate Mass, followed by free time to explore.', 'Sail to Santorini with lunch on board.', 'Enjoy an evening on the island before returning for dinner on the ship.', 'Overnight on the ship.'] },
   { date: 'Friday, May 28', title: 'Athens and Corinth', short: 'The Canal, the Bema, and a farewell dinner',
     paul: ['corinth'],
-    places: ['corinth', 'athens'], view: '195 435 200 128', overnight: 'Athens', mass: 'Outdoor Mass', meals: 'BLD',
+    places: ['corinth', 'athens'], overnight: 'Athens', mass: 'Outdoor Mass', meals: 'BLD',
     steps: ['Disembark in Piraeus and visit Corinth, including the Canal, Bema, and Erastus Stone.', 'Celebrate an outdoor Mass and enjoy a canal-side lunch.', 'Return to Athens for a farewell dinner with Greek music.', 'Overnight in Athens.'] },
   { date: 'Saturday, May 29', title: 'Return to the USA', short: 'Transfer to the airport for flights home',
-    places: ['athens'], view: '250 425 230 146', meals: '',
+    places: ['athens'], meals: '',
     steps: ['Check out of the hotel and transfer to the airport for flights back to the USA.'] }
 ];
 
