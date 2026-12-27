@@ -6,54 +6,60 @@
 <meta name="claude:search" content="A daily travel guide for a pilgrimage through Greece and the Aegean, May 19 to 29, 2027. Swipe through an eleven-day timeline of cards beside a route map, and tap a day to open its itinerary in large type. Buttons open short notes on what St. Paul did at each stop, with New Testament citations. During the trip it opens on the current day. Trip itinerary, day planner.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Daily guide for the pilgrimage, May 19 to 29, 2027.">
-<meta name="theme-color" content="#1f3f77">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="bar">
+  <b>Footsteps 2027</b>
+  <nav aria-label="Page"><a href="#itinerary">Itinerary</a><a href="#route">Route</a></nav>
+</div>
 <header class="hero">
+  <h1>In the Footsteps of St. Paul</h1>
+  <p>May 19 to 29, 2027</p>
   <img src="img/athens.jpg" alt="The Acropolis of Athens at golden hour" width="2000" height="1644">
-  <div class="hero-text">
-    <h1>In the Footsteps of St. Paul</h1>
-    <p class="dates">May 19 to 29, 2027</p>
-  </div>
 </header>
 
 <main>
 <section id="itinerary" class="journey" aria-labelledby="it-h">
-  <div class="journey-head">
-    <h2 id="it-h">Day by day</h2>
-    <p>Swipe through the days. Tap a gold button to see what St. Paul did there.</p>
+  <div class="head">
+    <h2 id="it-h">Day by day.</h2>
+    <p>Swipe through the days. Tap a blue button to see what St. Paul did there.</p>
   </div>
   <nav class="rail" id="rail" aria-label="Days"></nav>
-  <div class="stage">
-    <div class="deck-wrap">
-      <div class="deck" id="deck" tabindex="0" role="group" aria-label="Itinerary cards. Use the left and right arrow keys."></div>
-      <div class="deck-nav">
-        <button id="prev" type="button">Previous day</button>
-        <button id="next" type="button">Next day</button>
-      </div>
-    </div>
-    <figure class="map">
-      <svg id="map" viewBox="90 25 850 900" role="img" aria-label="Map of Greece and the Aegean showing the route"></svg>
-      <figcaption>Itinerary is subject to change, and Mass locations are tentative. Route lines are illustrative.</figcaption>
-    </figure>
-  </div>
+  <div class="deck" id="deck" tabindex="0" role="group" aria-label="Itinerary cards. Use the left and right arrow keys."></div>
+  <div class="paddles"></div>
 </section>
 
+<section id="route" class="route-band" aria-labelledby="map-h">
+  <div class="head route-head">
+    <div>
+      <h2 id="map-h">The route.</h2>
+      <p id="map-day" aria-live="polite"></p>
+    </div>
+    <div class="paddles"></div>
+  </div>
+  <figure class="map">
+    <svg id="map" viewBox="90 25 850 900" role="img" aria-label="Map of Greece and the Aegean showing the route"></svg>
+    <figcaption>Itinerary is subject to change, and Mass locations are tentative. Route lines are illustrative.</figcaption>
+  </figure>
+</section>
 </main>
 
 <dialog id="day" aria-labelledby="day-t">
-  <div class="day-art" id="day-art"></div>
-  <div class="day-body" id="day-body"></div>
-  <div class="day-nav">
+  <div class="scroll" id="day-scroll">
+    <div class="day-art" id="day-art"></div>
+    <div class="day-body" id="day-body"></div>
+  </div>
+  <div class="foot">
     <button type="button" id="d-prev">Previous</button>
-    <button type="button" id="d-close">Close</button>
+    <button type="button" id="d-close" class="close">Close</button>
     <button type="button" id="d-next">Next</button>
   </div>
 </dialog>
 <dialog id="paul" aria-labelledby="paul-t">
-  <div class="paul-body" id="paul-body"></div>
-  <div class="paul-nav"><button type="button" id="p-close">Close</button></div>
+  <div class="scroll paul-body" id="paul-scroll"><div id="paul-body"></div></div>
+  <div class="foot"><button type="button" id="p-close" class="close">Close</button></div>
 </dialog>
 <noscript><p style="padding:20px">Please turn on JavaScript to see the day-by-day itinerary.</p></noscript>
 <script src="map.js"></script>

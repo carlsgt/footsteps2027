@@ -19,7 +19,7 @@ const now = new Date();
 const today = now.getFullYear() === 2027 ? days.findIndex(d => d.date.endsWith(`, ${now.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`)) : -1;
 const when = i => `${i === today ? 'Today, day' : 'Day'} ${i + 1}, ${days[i].date}`;
 
-/* Maps: one full route map, plus close-ups for days that have no photo */
+/* Maps: the full route, plus close-ups for days that have no photo */
 const pin = (key, scale = 1, now = false) => {
   const [x, y] = geo.places[key], [name, dx, dy, anchor] = LABELS[key];
   return `<g class="pin${now ? ' now' : ''}" data-place="${key}" transform="translate(${x} ${y}) scale(${scale})"><circle r="9"/><text x="${dx}" y="${dy}" text-anchor="${anchor}">${name}</text></g>`;
@@ -29,11 +29,12 @@ $('map').innerHTML = `<defs><path id="land" d="${geo.land}"/><path id="borders" 
   <use href="#land" class="land"/><use href="#borders" class="borders"/>
   ${routes.map(line).join('')}${Object.keys(LABELS).map(k => pin(k)).join('')}`;
 
-const art = d => {
-  if (d.photo) return `<img class="art" src="img/${d.photo}" alt="${d.alt}">`;
+// A day's picture: its photo, or a close-up map
+const art = (d, i) => {
+  if (d.photo) return `<span class="pic"><img class="art" src="img/${d.photo}" alt="${d.alt}"></span>`;
   const [x, y, w, h] = d.view.split(' ').map(Number);
   const near = Object.keys(LABELS).filter(k => { const p = geo.places[k]; return p[0] > x && p[0] < x + w && p[1] > y && p[1] < y + h; });
-  return `<svg class="art" viewBox="${d.view}" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${near.map(k => pin(k, w / 480, d.places.includes(k))).join('')}</svg>`;
+  return `<span class="pic"><svg class="art" viewBox="${d.view}" aria-hidden="true"><use href="#land" class="land"/><use href="#borders" class="borders"/>${routes.filter(r => r.day === i + 1).map(r => `<path class="route now ${r.kind}" d="${r.d}"/>`).join('')}${near.map(k => pin(k, w / 480, d.places.includes(k))).join('')}</svg></span>`;
 };
 
 const arrow = '<svg class="go" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
@@ -42,7 +43,10 @@ const paulButtons = d => d.paul ? `<span class="paul-btns">${d.paul.map(k => `<b
 
 /* Timeline rail and cards */
 $('rail').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}"${i === today ? ' class="today"' : ''} aria-label="${when(i)}: ${d.title}"><b>${i + 1}</b>${i === today ? 'Today' : d.date.split(', ')[1]}</button>`).join('');
-$('deck').innerHTML = days.map((d, i) => `<div class="card" data-i="${i}">${art(d)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><button type="button" class="open"><span>Read day ${i + 1}</span>${arrow}</button>${paulButtons(d)}</span></div>`).join('');
+$('deck').innerHTML = days.map((d, i) => `<div class="card" data-i="${i}">${art(d, i)}<span class="txt"><span class="when">${when(i)}</span><span class="name">${d.title}</span><span class="short">${d.short}</span><span class="acts">${paulButtons(d)}<button type="button" class="open"><span>Read day ${i + 1}</span>${arrow}</button></span></span></div>`).join('');
+document.querySelectorAll('.paddles').forEach(p => { p.innerHTML = `<button type="button" data-step="-1" aria-label="Previous day">${arrow.replace('go', 'go back')}</button><button type="button" data-step="1" aria-label="Next day">${arrow}</button>`; });
+const paddles = [...document.querySelectorAll('[data-step]')];
+document.documentElement.classList.toggle('on-trip', today >= 0);
 const deck = $('deck'), rail = $('rail'), cards = [...deck.children], beads = [...rail.children];
 let cur = -1;
 
@@ -56,8 +60,8 @@ const mark = i => {
   });
   const b = beads[i];
   rail.scrollTo({ left: b.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
-  $('prev').disabled = i === 0;
-  $('next').disabled = i === days.length - 1;
+  paddles.forEach(p => { p.disabled = !days[i + +p.dataset.step]; });
+  $('map-day').textContent = `${when(i)}: ${days[i].title}`;
   document.querySelectorAll('#map .route').forEach(r => {
     const n = +r.dataset.day, now = n === i + 1;
     r.classList.toggle('past', n < i + 1);
@@ -83,8 +87,7 @@ const nearest = () => {
 deck.addEventListener('scroll', () => requestAnimationFrame(() => mark(nearest())), { passive: true });
 addEventListener('resize', () => go(cur, false));
 rail.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
-$('prev').onclick = () => go(cur - 1);
-$('next').onclick = () => go(cur + 1);
+paddles.forEach(p => { p.onclick = () => go(cur + +p.dataset.step); });
 deck.addEventListener('keydown', e => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (step) { e.preventDefault(); go(cur + step); }
@@ -102,12 +105,12 @@ const setHash = h => { try { history.replaceState(null, '', h); } catch { locati
 const fill = i => {
   const d = days[i];
   shown = i;
-  $('day-art').innerHTML = art(d);
+  $('day-art').innerHTML = art(d, i);
   const facts = [['Mass', d.mass], ['Meals', meals(d)], ['Overnight', d.overnight]].filter(f => f[1]);
   $('day-body').innerHTML = `<div class="when">${when(i)}</div><h2 id="day-t">${d.title}</h2>${paulButtons(d)}
     <ol class="steps">${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${PAUL_NONE[i + 1] ? `<p class="none">${PAUL_NONE[i + 1]}</p>` : ''}`;
-  $('day-body').scrollTop = 0;
+  $('day-scroll').scrollTop = 0;
   $('d-prev').disabled = i === 0;
   $('d-next').disabled = i === days.length - 1;
 };
@@ -130,7 +133,7 @@ const turn = step => {
   if (i < 0 || i >= days.length) return;
   setHash(`#day-${i + 1}`);
   open(i);
-  if (!calm.matches) $('day-body').animate([{ transform: `translateX(${step * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  if (!calm.matches) $('day-scroll').animate([{ transform: `translateX(${step * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
 };
 
 /* St. Paul at a stop. Opens over the card or the opened day; every line shows its source. */
@@ -144,9 +147,9 @@ const openPaul = k => {
   $('paul-body').innerHTML = `<h2 id="paul-t">St. Paul in ${p.name}</h2>${p.ancient ? `<p class="ancient">Ancient name: ${p.ancient}</p>` : ''}
     <p class="trip">${p.journey}</p>
     ${block('What he did here', p.did)}${block('How he got here', p.came)}${block('Good to know', p.know)}
-    <p class="key">Tap a blue button to read the New Testament passage. Gold labels mark what historians piece together or what tradition holds. Dates are approximate.</p>`;
+    <p class="key">Tap a blue link to read the New Testament passage. Gray labels mark what historians piece together or what tradition holds. Dates are approximate.</p>`;
   if (!pdlg.open) pdlg.showModal();
-  $('paul-body').scrollTop = 0;
+  $('paul-scroll').scrollTop = 0;
   document.documentElement.style.overflow = 'hidden';
   if (!calm.matches) pdlg.animate([{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
 };

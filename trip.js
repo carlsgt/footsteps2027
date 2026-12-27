@@ -4,7 +4,7 @@
 // photo: a file in img/. Days without one show a close-up map instead (view: x y width height).
 window.TRIP_DAYS = [
   { date: 'Wednesday, May 19', title: 'Depart USA', short: 'Overnight flights to Thessaloniki',
-    places: [], view: '110 75 220 140', overnight: 'In flight', meals: '',
+    places: ['thessaloniki'], view: '130 70 250 160', overnight: 'In flight', meals: '',
     steps: ['Depart the United States on overnight flights to Thessaloniki.'] },
   { date: 'Thursday, May 20', title: 'Arrive Thessaloniki', short: 'Opening Mass and welcome dinner',
     paul: ['thessaloniki'],
@@ -12,7 +12,7 @@ window.TRIP_DAYS = [
     steps: ['Arrive and transfer to your hotel.', 'Celebrate an opening Mass, followed by a welcome dinner.', 'Overnight in Thessaloniki.'] },
   { date: 'Friday, May 21', title: 'Thessaloniki and Berea', short: 'Where St. Paul preached and taught',
     paul: ['thessaloniki', 'berea'],
-    places: ['thessaloniki', 'berea'], view: '110 75 220 140', overnight: 'Thessaloniki', mass: 'Cathedral of the Immaculate Conception', meals: 'B',
+    places: ['thessaloniki', 'berea'], view: '125 75 264 166', overnight: 'Thessaloniki', mass: 'Cathedral of the Immaculate Conception', meals: 'B',
     steps: ['Explore Thessaloniki, where St. Paul preached (Acts 17:1–9).', 'See the White Tower, Church of St. George, St. Demetrius, St. Sophia, and the Statue of Alexander the Great.', 'Celebrate Mass at the Cathedral of the Immaculate Conception.', 'Continue to Berea, where St. Paul taught (Acts 17:10–15).', 'Evening at leisure.', 'Overnight in Thessaloniki.'] },
   { date: 'Saturday, May 22', title: 'Kavala and Philippi', short: 'Lydia’s river and the prison of Paul and Silas',
     paul: ['kavala', 'philippi'],
@@ -42,7 +42,7 @@ window.TRIP_DAYS = [
     places: ['corinth', 'athens'], view: '195 435 200 128', overnight: 'Athens', mass: 'Outdoor Mass', meals: 'BLD',
     steps: ['Disembark in Piraeus and visit Corinth, including the Canal, Bema, and Erastus Stone.', 'Celebrate an outdoor Mass and enjoy a canal-side lunch.', 'Return to Athens for a farewell dinner with Greek music.', 'Overnight in Athens.'] },
   { date: 'Saturday, May 29', title: 'Return to the USA', short: 'Transfer to the airport for flights home',
-    places: [], view: '225 400 330 210', meals: '',
+    places: ['athens'], view: '250 425 230 146', meals: '',
     steps: ['Check out of the hotel and transfer to the airport for flights back to the USA.'] }
 ];
 

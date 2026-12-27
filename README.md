@@ -12,6 +12,6 @@ Plain HTML, CSS, and JavaScript with no build step. Open `index.html` in a brows
 - `style.css`, `app.js`: look and behavior.
 - `map.js`: coastline data from Natural Earth (public domain).
 - `img/`: photos from the tour brochure.
-- `fonts/`: Cinzel and Montserrat (SIL Open Font License).
+- `fonts/`: Inter (SIL Open Font License), used where the device has no Apple system font.
 
 Link straight to a day with `#day-4`.
